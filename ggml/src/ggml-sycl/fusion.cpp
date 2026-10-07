@@ -29,8 +29,11 @@ static bool ggml_sycl_should_fuse_mul_mat_glu(const ggml_tensor * gate, const gg
         return false;
     }
 
-    // only q4_K has a fused reorder GEMV so far, and it walks whole super-blocks
-    if (wu->type != GGML_TYPE_Q4_K || wu->ne[0] % QK_K != 0) {
+    const bool is_q4_k   = (wu->type == GGML_TYPE_Q4_K   && wu->ne[0] % QK_K == 0);
+    const bool is_ptq1_0 = (wu->type == GGML_TYPE_PTQ1_0 && wu->ne[0] % QK_PTQ1_0 == 0);
+    const bool is_pq2_0  = (wu->type == GGML_TYPE_PQ2_0  && wu->ne[0] % QK_PQ2_0 == 0);
+
+    if (!is_q4_k && !is_ptq1_0 && !is_pq2_0) {
         return false;
     }
 

@@ -31,6 +31,7 @@
 #include "gla.hpp"
 #include "im2col.hpp"
 #include "mmq.hpp"
+#include "mmq_xmx.hpp"
 #include "mmvq.hpp"
 #include "norm.hpp"
 #include "outprod.hpp"

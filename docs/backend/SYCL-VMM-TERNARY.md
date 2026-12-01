@@ -195,13 +195,17 @@ The config supplies ctx-size 204800, q4_0 K/V, draft-mtp and the chat template.
 
 ### Run the WIP+fix server on 8085
 
+Build with the 2026.1 component environment, but run with the unified
+`setvars.sh`. The 2026.1 component env alone does not set the Level Zero/UR
+adapter paths; SYCL then fails with `E SYCL: failed to initialize:
+ggml_sycl_init` and the server exits with `invalid device: SYCL0`. The working
+8080 service also sources the unified setvars for its 2026.1-built binary.
+
 ```sh
-source /opt/intel/oneapi/compiler/2026.1/env/vars.sh
-source /opt/intel/oneapi/mkl/2026.1/env/vars.sh
-source /opt/intel/oneapi/tbb/2023.1/env/vars.sh
+source /opt/intel/oneapi/setvars.sh --force
 XDG_CONFIG_HOME=/tmp/bonsai-xdg-tern \
 GGML_SYCL_ENABLE_VMM=1 \
-LD_LIBRARY_PATH="$PWD/build-tern-vmm/bin:/opt/intel/oneapi/dnnl/2026.1/lib:$LD_LIBRARY_PATH" \
+LD_LIBRARY_PATH="$PWD/build-tern-vmm/bin:$LD_LIBRARY_PATH" \
 ./build-tern-vmm/bin/llama-server \
   -m /home/scott/models/bonsai/Ternary-Bonsai-2-27B-PTQ1_0-mtp.gguf \
   --alias Ternary-Bonsai-2-27B-PTQ1_0-mtp.gguf \
@@ -209,6 +213,21 @@ LD_LIBRARY_PATH="$PWD/build-tern-vmm/bin:/opt/intel/oneapi/dnnl/2026.1/lib:$LD_L
 ```
 
 Set `GGML_SYCL_ENABLE_VMM=0` for the legacy-pool run.
+
+### Device check
+
+Useful before a model run, and safe while another server owns the GPU: both
+commands only query the driver.
+
+```sh
+source /opt/intel/oneapi/setvars.sh --force
+LD_LIBRARY_PATH="$PWD/build-tern-vmm/bin:$LD_LIBRARY_PATH" \
+  ./build-tern-vmm/bin/llama-server --list-devices
+sycl-ls
+```
+
+Expect `level_zero:gpu` in `sycl-ls` and
+`SYCL0: Intel(R) Arc(TM) Pro B50 Graphics` in `--list-devices`.
 
 ### Ternary MUL_MAT check at n > 32
 
